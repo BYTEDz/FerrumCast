@@ -4,7 +4,7 @@
 
 **A high-performance, ultra-low-latency screen capture and streaming daemon.**
 
-[![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial-blue.svg?style=for-the-badge)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPLv3-blue.svg?style=for-the-badge)](https://www.gnu.org/licenses/agpl-3.0)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20|%20Linux-lightgrey?style=for-the-badge)](https://github.com/BYTEDz/ferrumcast)
 [![Rust](https://img.shields.io/badge/Rust-1.75%2B-CE382A?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![GStreamer](https://img.shields.io/badge/GStreamer-1.20%2B-4A90E2?style=for-the-badge&logo=gstreamer&logoColor=white)](https://gstreamer.freedesktop.org/)
@@ -155,10 +155,10 @@ Communication uses newline-delimited (`\n`) JSON payloads.
 
 ## License & Compliance
 
-### PolyForm Noncommercial License 1.0.0
-`ferrumcast` is licensed under the **PolyForm Noncommercial License 1.0.0**.
-* **Personal & Non-Commercial Use:** Free to use, modify, and run for personal setups and open-source non-commercial projects.
-* **Commercial / Enterprise Use:** Commercial use, closed-source bundling, or profiting off this software requires a **BYTEDz Commercial License**. Contact: `support@bytedz.com`.
+### GNU AGPL-3.0-or-later (Dual-Licensed)
+`ferrumcast` is licensed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)**—see the [`LICENSE`](LICENSE) file for the full text.
+* **Open-Source / AGPL Use:** Free to use, modify, distribute, and package under the terms of `AGPL-3.0-or-later` (modifications and network/service deployments must remain open-source under the same license).
+* **Commercial / Proprietary Use:** If you want to embed or distribute `ferrumcast` in closed-source/proprietary software without complying with AGPL-3.0 copyleft obligations, a **BYTEDz Commercial License** is available. Contact: `support@bytedz.com` (`https://bytedz.com`).
 
 ### Patent & Third-Party Notice
 When using hardware encoders (`vah265`, `vah264`, `nvenc`, `qsv`, `amf`, `windows_mf`), video encoding is offloaded directly to the user's GPU hardware and OS drivers, which are licensed by their respective manufacturers (NVIDIA, Intel, AMD, Microsoft).
