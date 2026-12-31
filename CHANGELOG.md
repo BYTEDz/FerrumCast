@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.1] - 2026-12-31
+
+- feat: update license to GNU AGPL-3.0-or-later and reflect changes in README by @AzharZouhir in 5830c95
+- feat: enhance audio source configuration by resolving monitor devices by @AzharZouhir in 65d6526
+
 ## [0.2.0] - 2026-10-19
 
 - feat: optimize encoder parameters and improve scaling capabilities by @AzharZouhir in dcee3e6
