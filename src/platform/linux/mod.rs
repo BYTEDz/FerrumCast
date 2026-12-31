@@ -153,7 +153,20 @@ impl PlatformBackend for LinuxBackend {
     }
 
     fn build_audio_source(&self, _cfg: &StreamConfig) -> String {
-        "pulsesrc buffer-time=10000 latency-time=10000".to_string()
+        match resolve_audio_monitor_device() {
+            Some(device) => {
+                info!("Resolved Linux audio monitor device: {}", device);
+                let escaped = device.replace('\\', "\\\\").replace('"', "\\\"");
+                format!(
+                    "pulsesrc device=\"{}\" buffer-time=10000 latency-time=10000",
+                    escaped
+                )
+            }
+            None => {
+                warn!("Could not resolve a PulseAudio/PipeWire sink monitor; falling back to default pulsesrc");
+                "pulsesrc buffer-time=10000 latency-time=10000".to_string()
+            }
+        }
     }
 
     fn handle_mouse_input(&self, input: &MouseInput) {
@@ -168,4 +181,76 @@ impl PlatformBackend for LinuxBackend {
     }
 
     fn pre_pipeline_stop(&self) {}
+}
+
+fn query_command_stdout(program: &str, args: &[&str]) -> Option<String> {
+    let output = std::process::Command::new(program)
+        .args(args)
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if text.is_empty() {
+        None
+    } else {
+        Some(text)
+    }
+}
+
+fn resolve_default_sink() -> Option<String> {
+    if let Some(sink) = query_command_stdout("pactl", &["get-default-sink"]) {
+        if !sink.is_empty() && sink != "@DEFAULT_SINK@" {
+            return Some(sink);
+        }
+    }
+    let info = query_command_stdout("pactl", &["info"])?;
+    for line in info.lines() {
+        if let Some(rest) = line.strip_prefix("Default Sink:") {
+            let sink = rest.trim();
+            if !sink.is_empty() && sink != "@DEFAULT_SINK@" {
+                return Some(sink.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn resolve_audio_monitor_device() -> Option<String> {
+    let preferred_monitor = resolve_default_sink().map(|sink| {
+        if sink.ends_with(".monitor") {
+            sink
+        } else {
+            format!("{}.monitor", sink)
+        }
+    });
+
+    if let Some(sources_out) = query_command_stdout("pactl", &["list", "short", "sources"]) {
+        let monitors: Vec<String> = sources_out
+            .lines()
+            .filter_map(|line| line.split_whitespace().nth(1))
+            .filter(|name| name.ends_with(".monitor"))
+            .map(|name| name.to_string())
+            .collect();
+
+        if let Some(ref pref) = preferred_monitor {
+            if monitors.iter().any(|m| m == pref) {
+                return Some(pref.clone());
+            }
+            warn!(
+                "Default sink monitor '{}' not found in active sources; falling back to detected monitor",
+                pref
+            );
+        }
+
+        if let Some(real_monitor) = monitors.iter().find(|m| *m != "auto_null.monitor") {
+            return Some(real_monitor.clone());
+        }
+        if let Some(any_monitor) = monitors.into_iter().next() {
+            return Some(any_monitor);
+        }
+    }
+
+    preferred_monitor
 }
